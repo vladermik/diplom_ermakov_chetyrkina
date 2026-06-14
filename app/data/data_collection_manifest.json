@@ -1,0 +1,195 @@
+{
+  "run_id": "preview",
+  "region": "Республика Татарстан",
+  "period": {
+    "start": "2026-05-01",
+    "end": "2026-05-31"
+  },
+  "polygon": {
+    "name": "Полигон около села Бетьки",
+    "crs": "EPSG:4326",
+    "area_ha": 22500,
+    "center": [
+      55.676,
+      52.142
+    ]
+  },
+  "grid": {
+    "cell_size_m": 150,
+    "target_format": "xarray.Dataset",
+    "target_crs": "EPSG:4326"
+  },
+  "stage": {
+    "id": "completed",
+    "title": "Входные данные подготовлены",
+    "threshold": 100
+  },
+  "progress": 100,
+  "sources": [
+    {
+      "id": "sentinel_clouds",
+      "name": "Sentinel-2 Cloud Mask",
+      "kind": "Спутниковые данные",
+      "source": "Google Earth Engine / Sentinel-2",
+      "resolution": "10-20 м",
+      "time_step": "3-5 дней",
+      "signals": [
+        "cloud_probability",
+        "cloudmask",
+        "shadows"
+      ],
+      "role": "фильтрация облачности и подготовка мультиспекральных снимков",
+      "mode": "контур GEE API",
+      "status": "ready",
+      "status_label": "готово"
+    },
+    {
+      "id": "landsat_clouds",
+      "name": "Landsat 8 QA",
+      "kind": "Спутниковые данные",
+      "source": "Google Earth Engine / Landsat 8",
+      "resolution": "30 м",
+      "time_step": "3-5 дней",
+      "signals": [
+        "cloud_mask",
+        "shadow_mask",
+        "surface_reflectance"
+      ],
+      "role": "резервный мультиспектральный слой и контроль облачности",
+      "mode": "контур GEE API",
+      "status": "ready",
+      "status_label": "готово"
+    },
+    {
+      "id": "era5_land",
+      "name": "ERA5-Land",
+      "kind": "Погодные данные",
+      "source": "Copernicus Climate Data Store",
+      "resolution": "0.1°",
+      "time_step": "1 день",
+      "signals": [
+        "temperature",
+        "precipitation",
+        "ssrd",
+        "lai"
+      ],
+      "role": "погодные условия и биофизические факторы",
+      "mode": "контур CDS API",
+      "status": "ready",
+      "status_label": "готово"
+    },
+    {
+      "id": "dem_terrain",
+      "name": "DEM Terrain",
+      "kind": "Рельеф",
+      "source": "GEE DEM / xdem",
+      "resolution": "30 м",
+      "time_step": "-",
+      "signals": [
+        "elevation",
+        "slope",
+        "aspect",
+        "curvature"
+      ],
+      "role": "признаки рельефа",
+      "mode": "контур DEM API",
+      "status": "ready",
+      "status_label": "готово"
+    },
+    {
+      "id": "icesat2_canopy",
+      "name": "ICESat-2 ATL08",
+      "kind": "Лесной покров",
+      "source": "NASA Earthdata",
+      "resolution": "~100 м вдоль трека",
+      "time_step": "5-20 дней",
+      "signals": [
+        "canopy_height"
+      ],
+      "role": "проверка высоты растительного покрова и лесных зон",
+      "mode": "контур NASA API",
+      "status": "ready",
+      "status_label": "готово"
+    },
+    {
+      "id": "osm_population",
+      "name": "OSM + Population",
+      "kind": "Жизнедеятельность человека",
+      "source": "OpenStreetMap / Kontur Population",
+      "resolution": "векторные объекты",
+      "time_step": "3 часа",
+      "signals": [
+        "roads_distance",
+        "settlements_distance",
+        "industrial_distance",
+        "population_density"
+      ],
+      "role": "антропогенные признаки: города, дороги, промышленные зоны",
+      "mode": "контур Overpass API",
+      "status": "ready",
+      "status_label": "готово"
+    }
+  ],
+  "quality": {
+    "cloud_filtering": "Sentinel-2 + Landsat QA",
+    "weather_aggregation": "daily",
+    "terrain_features": [
+      "elevation",
+      "slope",
+      "aspect",
+      "curvature"
+    ],
+    "context_features": [
+      "roads",
+      "settlements",
+      "industrial",
+      "population"
+    ]
+  },
+  "artifacts": [
+    "cloud_mask.zarr",
+    "era5_land_daily.zarr",
+    "dem_features.zarr",
+    "osm_context.geojson",
+    "prepared_features.parquet"
+  ],
+  "logs": [
+    {
+      "time": "00:00",
+      "message": "Запрос принят"
+    },
+    {
+      "time": "00:00",
+      "message": "Валидация полигона и периода"
+    },
+    {
+      "time": "00:01",
+      "message": "Формирование каталога сцен"
+    },
+    {
+      "time": "00:02",
+      "message": "Получение спутниковых слоёв"
+    },
+    {
+      "time": "00:05",
+      "message": "Получение погодных рядов ERA5-Land"
+    },
+    {
+      "time": "00:06",
+      "message": "Подготовка рельефных признаков"
+    },
+    {
+      "time": "00:07",
+      "message": "Загрузка OSM и контекстных слоёв"
+    },
+    {
+      "time": "00:09",
+      "message": "Согласование сетки и разрешения"
+    },
+    {
+      "time": "00:10",
+      "message": "Входные данные подготовлены"
+    }
+  ],
+  "prepared_sources": 6
+}

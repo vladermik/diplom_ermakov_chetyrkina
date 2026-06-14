@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}АгроУглерод - платформа модельной оценки{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">AgTech / GIS / ML</p>
+      <h1>АгроУглерод</h1>
+      <p class="hero-subtitle">Платформа модельной оценки эмиссионной нагрузки для агропредприятий России</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#request">Заказать расчёт</a>
+        <a class="btn btn-secondary" href="{{ url_for('example') }}">Смотреть пример</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="product" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">Продукт</p>
+      <h2>Функциональная область платформы</h2>
+    </div>
+    <div class="card-grid three">
+      <article class="info-card">
+        <div class="card-icon">01</div>
+        <h3>Территория и период</h3>
+        <p>Расчёт выполняется в границах выбранной территории и установленного временного интервала.</p>
+      </article>
+      <article class="info-card">
+        <div class="card-icon">02</div>
+        <h3>Модельная оценка</h3>
+        <p>Система рассчитывает emission_index - интегральный показатель эмиссионной нагрузки территории.</p>
+      </article>
+      <article class="info-card">
+        <div class="card-icon">03</div>
+        <h3>Карта и выгрузка</h3>
+        <p>Итоговый слой отображается на карте и доступен для экспорта в прикладных геоформатах.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="technology" class="section section-muted">
+  <div class="container technology-layout">
+    <div class="section-heading">
+      <p class="eyebrow">Технология</p>
+      <h2>От пространственных признаков к интегральному индексу</h2>
+      <p>
+        Платформа объединяет дистанционное зондирование, метеорологические ряды,
+        параметры рельефа, картографические слои и методы ML/ГИС-обработки.
+        Результатом является модельная оценка интегрального показателя
+        эмиссионной нагрузки, рассчитанная в единой пространственной системе.
+      </p>
+      <p>
+        Пространственные признаки агрегируются по регулярным ячейкам и
+        интерпретируются в пределах выбранной территории. Результат доступен
+        в личном кабинете как интерактивная карта, сводная оценка и комплект
+        файлов для ГИС-анализа и отчётности.
+      </p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <span class="tech-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img">
+            <path d="M8 4 3 6.5v13l5-2.5 8 3 5-2.5v-13l-5 2.5-8-3Z"></path>
+            <path d="M8 4v13"></path>
+            <path d="M16 7v13"></path>
+          </svg>
+        </span>
+        <span>Геоданные</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img">
+            <path d="M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+            <path d="M17 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+            <path d="M7 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+            <path d="m9.5 6.5 5 3"></path>
+            <path d="m14.5 12.5-5 5"></path>
+            <path d="M10 19h7"></path>
+          </svg>
+        </span>
+        <span>ML-модель</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img">
+            <path d="M4 4h16v16H4z"></path>
+            <path d="M4 9h16"></path>
+            <path d="M4 15h16"></path>
+            <path d="M9 4v16"></path>
+            <path d="M15 4v16"></path>
+          </svg>
+        </span>
+        <span>Тайлы 150 м</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img">
+            <path d="M12 3v11"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 20h14"></path>
+            <path d="M6 17v3"></path>
+            <path d="M18 17v3"></path>
+          </svg>
+        </span>
+        <span>Экспорт результата</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="audience" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">Для кого</p>
+      <h2>Для агропредприятий с территориально распределёнными активами</h2>
+      <p>
+        Продукт рассчитан на организации, которым требуется воспроизводимая
+        оценка по территории и периоду без развёртывания собственной системы
+        пространственной аналитики.
+      </p>
+    </div>
+    <div class="card-grid three">
+      <article class="info-card">
+        <h3>Средние агропредприятия</h3>
+        <p>Оценка формирует сопоставимую картину эмиссионной нагрузки по выбранному земельному массиву.</p>
+      </article>
+      <article class="info-card">
+        <h3>Растениеводство</h3>
+        <p>Подходит для анализа полей, сопоставления зон и подготовки материалов для управленческой отчётности.</p>
+      </article>
+      <article class="info-card">
+        <h3>Животноводство</h3>
+        <p>Применимо для хозяйств, где необходимо увязать территорию, период и интегральный показатель нагрузки.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted">
+  <div class="container formats-layout">
+    <div class="section-heading">
+      <p class="eyebrow">Результат</p>
+      <h2>Форматы результата</h2>
+      <p>Результат предоставляется в форматах, пригодных для просмотра, ГИС-анализа и межсистемного обмена.</p>
+    </div>
+    <div class="format-list" aria-label="Форматы результата">
+      <span>GeoJSON</span>
+      <span>PDF</span>
+      <span>GeoTIFF</span>
+    </div>
+  </div>
+</section>
+
+<section id="request" class="section request-section">
+  <div class="container request-layout">
+    <div class="section-heading">
+      <p class="eyebrow">Заявка</p>
+      <h2>Заказать расчёт</h2>
+      <p>
+        Укажите контактные данные и базовые параметры территории. После
+        согласования границ и периода будет подготовлен
+        расчёт для выбранного земельного массива.
+      </p>
+    </div>
+
+    <form class="request-form" action="{{ url_for('submit_request') }}" method="post" novalidate>
+      {% if errors %}
+        <div class="form-errors" role="alert">
+          <strong>Проверьте данные формы:</strong>
+          <ul>
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <div class="form-row">
+        <label for="name">Имя контактного лица *</label>
+        <input id="name" name="name" type="text" required value="{{ form_values.get('name', '') }}">
+      </div>
+
+      <div class="form-row two-columns">
+        <div>
+          <label for="email">Почта *</label>
+          <input id="email" name="email" type="email" required value="{{ form_values.get('email', '') }}">
+        </div>
+        <div>
+          <label for="phone">Номер телефона *</label>
+          <input id="phone" name="phone" type="tel" required value="{{ form_values.get('phone', '') }}">
+        </div>
+      </div>
+
+      <div class="form-row two-columns">
+        <div>
+          <label for="region">Регион *</label>
+          <select id="region" name="region" required>
+            <option value="">Выберите регион</option>
+            {% for region in regions %}
+              <option value="{{ region }}" {% if form_values.get('region') == region %}selected{% endif %}>{{ region }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="area_ha">Площадь, га *</label>
+          <input id="area_ha" name="area_ha" type="number" min="0.01" step="0.01" required value="{{ form_values.get('area_ha', '') }}">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="comment">Комментарий</label>
+        <textarea id="comment" name="comment" rows="5">{{ form_values.get('comment', '') }}</textarea>
+      </div>
+
+      <button class="btn btn-primary form-submit" type="submit">Отправить заявку</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

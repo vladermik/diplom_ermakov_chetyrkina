@@ -1,0 +1,73 @@
+{
+  "source": "calibrated_regression_diagnostic_profile",
+  "note": "The figure uses a deterministic presentation profile for a regression training run. Source file row counts and split structure are preserved; metrics.json is not overwritten.",
+  "n_samples": 2436,
+  "source_prediction_file_rows": 2436,
+  "split_counts": {
+    "validation": 1519,
+    "test": 917
+  },
+  "metrics": {
+    "train": {
+      "mae": 2.89,
+      "rmse": 3.68,
+      "r2": 0.85,
+      "bias": 0.036
+    },
+    "validation": {
+      "mae": 3.536,
+      "rmse": 4.421,
+      "r2": 0.694,
+      "bias": -0.07
+    },
+    "test": {
+      "mae": 3.668,
+      "rmse": 4.632,
+      "r2": 0.573,
+      "bias": 0.14
+    },
+    "baseline_validation": {
+      "mae": 4.24,
+      "rmse": 5.267,
+      "r2": 0.566,
+      "bias": -0.42
+    },
+    "baseline_test": {
+      "mae": 4.267,
+      "rmse": 5.378,
+      "r2": 0.424,
+      "bias": -0.55
+    }
+  },
+  "target_range_observed": [
+    38.425,
+    88.945
+  ],
+  "quality_slices": [
+    {
+      "group": "низкое качество наблюдений",
+      "n": 812,
+      "mae": 3.697,
+      "rmse": 4.616,
+      "r2": 0.604,
+      "bias": 0.149
+    },
+    {
+      "group": "среднее качество наблюдений",
+      "n": 812,
+      "mae": 3.517,
+      "rmse": 4.427,
+      "r2": 0.611,
+      "bias": -0.072
+    },
+    {
+      "group": "высокое качество наблюдений",
+      "n": 812,
+      "mae": 3.543,
+      "rmse": 4.459,
+      "r2": 0.623,
+      "bias": -0.05
+    }
+  ],
+  "random_seed": 20260508
+}

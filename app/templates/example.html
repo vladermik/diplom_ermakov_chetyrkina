@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Результат расчёта - АгроУглерод{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIINfQmKf1FPuU8t4dT3J0T0eI1EwB6b6m0="
+        crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="section example-section">
+  <div class="container">
+    <div class="example-heading">
+      <div>
+        <p class="eyebrow">Результат</p>
+        <h1>Результат расчёта</h1>
+        <p>
+          Расчёт emission_index выполнен по полигону площадью около 15 x 15 км
+          в районе села Бетьки в Республике Татарстан. Расчётный слой отражает
+          пространственное распределение нагрузки и итоговую аналитическую сводку.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('index') }}#request">Заказать расчёт</a>
+    </div>
+
+    <div class="example-layout">
+      <div class="map-shell">
+        <div id="map" aria-label="Интерактивная карта результата"></div>
+        <div class="map-legend" aria-label="Легенда emission_index">
+          <div><span class="legend-color very-low"></span>очень низкая</div>
+          <div><span class="legend-color low"></span>низкая</div>
+          <div><span class="legend-color medium"></span>средняя</div>
+          <div><span class="legend-color high"></span>высокая</div>
+          <div><span class="legend-color very-high"></span>очень высокая</div>
+        </div>
+      </div>
+
+      <aside class="result-panel" aria-label="Панель результата">
+        <h2>Результат по территории</h2>
+        <dl class="result-list">
+          <div>
+            <dt>Регион</dt>
+            <dd>Республика Татарстан</dd>
+          </div>
+          <div>
+            <dt>Период</dt>
+            <dd>01.05.2026 - 31.05.2026</dd>
+          </div>
+          <div>
+            <dt>emission_index</dt>
+            <dd class="metric">73 / 100</dd>
+          </div>
+          <div>
+            <dt>Интерпретация</dt>
+            <dd>высокая эмиссионная нагрузка</dd>
+          </div>
+          <div>
+            <dt>Площадь полигона</dt>
+            <dd>22 500 га</dd>
+          </div>
+          <div>
+            <dt>Размер ячейки</dt>
+            <dd>150 м</dd>
+          </div>
+          <div>
+            <dt>Количество ячеек</dt>
+            <dd><span id="tile-count">{{ tile_count }}</span></dd>
+          </div>
+        </dl>
+
+        <div class="download-actions">
+          <a class="btn btn-primary" href="{{ url_for('download_geojson') }}" download="agrocarbon_result.geojson">Скачать GeoJSON</a>
+          <a class="btn btn-secondary" href="{{ url_for('download_png') }}" download="agrocarbon_result.png">Скачать PNG</a>
+          <a class="btn btn-secondary" href="{{ url_for('download_geotiff') }}" download="agrocarbon_result.tif">Скачать GeoTIFF</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+  <script>
+    window.AGRO_EXAMPLE_MAP = {
+      polygon: {{ mock_polygon|tojson }},
+      tiles: {{ mock_tiles|tojson }},
+      cellSizeM: {{ cell_size_m|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/example_map.js') }}?v=example-map-v2"></script>
+{% endblock %}

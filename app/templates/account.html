@@ -1,0 +1,77 @@
+{% extends "account_base.html" %}
+
+{% block title %}Личный кабинет - АгроУглерод{% endblock %}
+
+{% block content %}
+<section class="section account-section">
+  <div class="container">
+    <div class="account-hero">
+      <div>
+        <p class="eyebrow">Личный кабинет</p>
+        <h1>Реестр расчётов</h1>
+        <p>
+          В разделе фиксируются параметры территорий, периоды анализа, стоимость
+          обработки и состояние расчётных процедур.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('new_calculation') }}">Новый расчёт</a>
+    </div>
+
+    <div class="account-metrics">
+      <article>
+        <span>Расчётов</span>
+        <strong>{{ stats.count }}</strong>
+      </article>
+      <article>
+        <span>Площадь</span>
+        <strong>{{ "%.2f"|format(stats.total_area) }} га</strong>
+      </article>
+      <article>
+        <span>Стоимость</span>
+        <strong>{{ "%.0f"|format(stats.total_price) }} ₽</strong>
+      </article>
+      <article>
+        <span>Расчётный контур</span>
+        <a href="{{ url_for('data_pipeline') }}">Открыть</a>
+      </article>
+    </div>
+
+    <div class="history-panel">
+      <div class="section-heading compact">
+        <p class="eyebrow">История</p>
+        <h2>Сохранённые расчёты</h2>
+      </div>
+
+      {% if calculations %}
+      <div class="calculation-table">
+        <div class="calculation-table-head">
+          <span>Название</span>
+          <span>Период</span>
+          <span>Площадь</span>
+          <span>Стоимость</span>
+          <span>Статус</span>
+        </div>
+        {% for calculation in calculations %}
+        <a class="calculation-row" href="{{ url_for('calculation_detail', calculation_id=calculation.id) }}">
+          <span>
+            <strong>{{ calculation.title }}</strong>
+            <small>{{ calculation.region }}</small>
+          </span>
+          <span>{{ calculation.period_start }} - {{ calculation.period_end }}</span>
+          <span>{{ "%.2f"|format(calculation.area_ha) }} га</span>
+          <span>{{ "%.0f"|format(calculation.price_rub) }} ₽</span>
+          <span><mark>{{ calculation.status }}</mark></span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <h3>Расчёты отсутствуют</h3>
+        <p>Добавьте территорию, задайте период анализа и сформируйте первый расчётный контур.</p>
+        <a class="btn btn-secondary" href="{{ url_for('new_calculation') }}">Создать расчёт</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

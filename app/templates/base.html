@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}АгроУглерод{% endblock %}</title>
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=account-v4">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="АгроУглерод">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" class="brand-logo">
+        <span>АгроУглерод</span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a class="{% if request.endpoint == 'index' %}is-active{% endif %}" href="{{ url_for('index') }}#product">Продукт</a>
+        <a href="{{ url_for('index') }}#technology">Технология</a>
+        <a href="{{ url_for('index') }}#audience">Для кого</a>
+        <a href="{{ url_for('index') }}#request">Заказать расчёт</a>
+        <a class="{% if request.endpoint == 'example' %}is-active{% endif %}" href="{{ url_for('example') }}">Примерный расчёт</a>
+        <a class="{% if request.endpoint == 'login' %}is-active{% endif %}" href="{{ url_for('login') }}">Войти</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>АгроУглерод</span>
+      <span>Платформа модельной оценки эмиссионной нагрузки для агробизнеса</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

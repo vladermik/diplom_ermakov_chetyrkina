@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+notebooks/
+data/agrocarbon.db
+data/pipeline_runs/
+data/results/
+data/uploads/

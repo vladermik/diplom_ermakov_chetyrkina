@@ -1,0 +1,73 @@
+services:
+  db:
+    image: python:3.11-slim
+    command: >
+      sh -c "mkdir -p /data/uploads &&
+             python -c \"import sqlite3; sqlite3.connect('/data/agrocarbon.db').close()\" &&
+             tail -f /dev/null"
+    volumes:
+      - agrocarbon-db:/data
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import sqlite3; sqlite3.connect('/data/agrocarbon.db').execute('select 1').fetchone()\""]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  parsers:
+    build: .
+    command: python parser_service.py
+    environment:
+      AGRO_DATA_DIR: /app/data
+      PARSER_RUN_SECONDS: "22"
+    ports:
+      - "8101:8101"
+    volumes:
+      - agrocarbon-db:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health', timeout=2).read()\""]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  ml:
+    build: .
+    command: python ml_service.py
+    environment:
+      AGRO_DATA_DIR: /app/data
+      ML_RUN_SECONDS: "24"
+    ports:
+      - "8100:8100"
+    volumes:
+      - agrocarbon-db:/app/data
+      - ./ml_artifacts:/app/ml_artifacts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=2).read()\""]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  web:
+    build: .
+    command: python app.py
+    environment:
+      ML_SERVICE_URL: http://ml:8100
+      PARSER_SERVICE_URL: http://parsers:8101
+      SERVICE_TIMEOUT_SECONDS: "2.5"
+    ports:
+      - "8000:8000"
+    volumes:
+      - agrocarbon-db:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      parsers:
+        condition: service_healthy
+      ml:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  agrocarbon-db:

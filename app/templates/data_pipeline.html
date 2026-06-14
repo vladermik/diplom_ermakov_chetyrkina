@@ -1,0 +1,161 @@
+{% extends "account_base.html" %}
+
+{% block title %}Подготовка расчётных слоёв - АгроУглерод{% endblock %}
+
+{% block content %}
+<section class="section pipeline-section">
+  <div class="container">
+    <div class="pipeline-hero">
+      <div>
+        <p class="eyebrow">Расчётный контур</p>
+        <h1>Подготовка расчётных слоёв</h1>
+        <p>
+          Система приводит пространственные и временные наборы к единой расчётной сетке:
+          спутниковые сцены, погодные ряды, рельефные признаки и контекстные слои
+          нормализуются для последующего расчёта emission_index.
+        </p>
+      </div>
+      {% if selected_calculation %}
+      <a class="btn btn-secondary" href="{{ url_for('calculation_run', calculation_id=selected_calculation.id) }}">Перейти к запуску модели</a>
+      {% endif %}
+    </div>
+
+    {% if selected_calculation %}
+    <div class="workflow-context">
+      <span>Расчёт #{{ selected_calculation.id }}</span>
+      <strong>{{ selected_calculation.title }}</strong>
+      <a href="{{ url_for('calculation_run', calculation_id=selected_calculation.id) }}">Следующий этап: модель</a>
+    </div>
+    {% endif %}
+
+    <div class="pipeline-layout">
+      <section class="pipeline-main" aria-label="Расчётные наборы">
+        <div class="section-heading compact">
+          <p class="eyebrow">Наборы</p>
+          <h2>Подключённые модули</h2>
+          <p>
+            Контур объединяет спутниковые, погодные, рельефные и контекстные слои.
+            На выходе формируется согласованный набор признаков в границах выбранного полигона.
+          </p>
+        </div>
+
+        <div class="source-grid" id="source-grid">
+          {% for source in sources %}
+          <article class="source-card" data-source-id="{{ source.id }}">
+            <div class="source-card-top">
+              <span class="source-kind">{{ source.kind }}</span>
+              <span class="source-status status-waiting">ожидает</span>
+            </div>
+            <h3>{{ source.name }}</h3>
+            <p>{{ source.role }}</p>
+            <dl class="source-meta">
+              <div>
+                <dt>Разрешение</dt>
+                <dd>{{ source.resolution }}</dd>
+              </div>
+              <div>
+                <dt>Периодичность</dt>
+                <dd>{{ source.time_step }}</dd>
+              </div>
+            </dl>
+            <div class="signal-list">
+              {% for signal in source.signals %}
+              <span>{{ signal }}</span>
+              {% endfor %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <aside class="pipeline-panel" aria-label="Запуск подготовки слоёв">
+        <h2>Подготовка слоёв</h2>
+        <form class="pipeline-form" id="pipeline-form">
+          <label>
+            <span>Регион</span>
+            <select name="region">
+              {% for region in regions %}
+              <option {% if selected_calculation and region == selected_calculation.region %}selected{% elif not selected_calculation and region == 'Республика Татарстан' %}selected{% endif %}>{{ region }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <div class="pipeline-form-grid">
+            <label>
+              <span>Начало периода</span>
+              <input type="date" name="period_start" value="{{ selected_calculation.period_start if selected_calculation else '2026-05-01' }}">
+            </label>
+            <label>
+              <span>Конец периода</span>
+              <input type="date" name="period_end" value="{{ selected_calculation.period_end if selected_calculation else '2026-05-31' }}">
+            </label>
+          </div>
+          <label>
+            <span>Полигон</span>
+            <input type="text" name="polygon_name" value="{{ selected_calculation.title if selected_calculation else 'Полигон около села Бетьки' }}">
+          </label>
+          <button class="btn btn-primary" type="submit" id="pipeline-start">Запустить подготовку слоёв</button>
+        </form>
+
+        <div class="pipeline-run" id="pipeline-run">
+          <div class="pipeline-run-head">
+            <div>
+              <span class="run-label">Текущий запуск</span>
+              <strong id="run-id">не запущен</strong>
+            </div>
+            <span class="run-status" id="run-status">ожидание</span>
+          </div>
+          <div class="progress-track" aria-label="Прогресс подготовки слоёв">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-row">
+            <span id="stage-title">Готов к запуску</span>
+            <strong id="progress-value">0%</strong>
+          </div>
+        </div>
+
+        <dl class="pipeline-metrics">
+          <div>
+            <dt>Наборы</dt>
+            <dd><span id="prepared-sources">0</span> / {{ sources|length }}</dd>
+          </div>
+          <div>
+            <dt>Сетка</dt>
+            <dd>150 м</dd>
+          </div>
+          <div>
+            <dt>CRS</dt>
+            <dd>EPSG:4326</dd>
+          </div>
+        </dl>
+
+        <div class="run-log-box">
+          <h3>Журнал подготовки</h3>
+          <ol class="run-log" id="run-log">
+            <li>Контур подготовлен к запуску.</li>
+          </ol>
+        </div>
+
+        <div class="manifest-box">
+          <h3>Паспорт расчёта</h3>
+          <pre id="manifest-preview">{}</pre>
+        </div>
+
+        {% if selected_calculation %}
+        <a
+          class="btn btn-primary pipeline-next-action {% if not latest_run or latest_run.status != 'completed' %}is-hidden{% endif %}"
+          id="pipeline-next-action"
+          href="{{ url_for('calculation_run', calculation_id=selected_calculation.id) }}"
+        >Перейти к расчету</a>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.AGRO_PIPELINE_INITIAL = {{ latest_run|tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/data_pipeline.js') }}?v=data-pipeline-v3"></script>
+{% endblock %}

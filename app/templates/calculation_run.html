@@ -1,0 +1,130 @@
+{% extends "account_base.html" %}
+
+{% block title %}Запуск модели - АгроУглерод{% endblock %}
+
+{% block content %}
+<section class="section account-section">
+  <div class="container">
+    <div class="account-hero">
+      <div>
+        <p class="eyebrow">Расчёт #{{ calculation.id }}</p>
+        <h1>Запуск модели</h1>
+        <p>
+          Территория и период сохранены. После подготовки входных слоёв модель формирует
+          emission_index, агрегирует результат по сетке 150 м и готовит выгрузки.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('account') }}">История расчётов</a>
+    </div>
+
+    <div class="model-layout">
+      <section class="model-console" aria-label="Запуск модельного расчёта">
+        <div class="workflow-steps">
+          <article class="workflow-step is-done" data-workflow-step="territory">
+            <span>01</span>
+            <strong>Территория принята</strong>
+            <p>{{ "%.2f"|format(calculation.area_ha) }} га, {{ calculation.period_start }} - {{ calculation.period_end }}</p>
+          </article>
+          <article class="workflow-step {{ 'is-done' if data_ready else 'is-current' }}" data-workflow-step="layers">
+            <span>02</span>
+            <strong>Расчётный контур</strong>
+            {% if data_ready %}
+            <p id="layers-step-text">Слои подготовлены: {{ prepared_data_run.prepared_sources }} / {{ prepared_data_run.source_count }}. Контур готов для запуска модели.</p>
+            {% else %}
+            <p id="layers-step-text">Перед запуском модели нужно подготовить входные слои для этой территории и периода.</p>
+            {% endif %}
+            <a href="{{ url_for('data_pipeline', calculation_id=calculation.id) }}">Открыть контур</a>
+          </article>
+          <article class="workflow-step {{ 'is-current' if data_ready else 'is-locked' }}" data-workflow-step="model">
+            <span>03</span>
+            <strong>Модельный расчёт</strong>
+            <p id="model-step-text">
+              {% if data_ready %}
+              Можно запускать модельную обработку и формировать итоговый emission_index.
+              {% else %}
+              Этап откроется после подготовки расчётных слоёв.
+              {% endif %}
+            </p>
+          </article>
+        </div>
+
+        <div class="model-run-card {{ '' if data_ready else 'is-blocked' }}" id="model-run" data-calculation-id="{{ calculation.id }}" data-layers-ready="{{ 'true' if data_ready else 'false' }}">
+          <div class="pipeline-run-head">
+            <div>
+              <span class="run-label">Запуск модели</span>
+              <strong id="model-run-id">не запущен</strong>
+            </div>
+            <span class="run-status" id="model-run-status">ожидание</span>
+          </div>
+
+          <div class="progress-track" aria-label="Прогресс модели">
+            <div class="progress-fill model-progress-fill" id="model-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-row">
+            <span id="model-stage-title">Готов к запуску</span>
+            <strong id="model-progress-value">0%</strong>
+          </div>
+
+          <div class="model-actions">
+            <button class="btn btn-primary" type="button" id="model-start">
+              {{ 'Запустить модельный расчёт' if data_ready else 'Перейти к подготовке слоев' }}
+            </button>
+            <a class="btn btn-secondary is-disabled" id="model-result-link" href="{{ url_for('calculation_detail', calculation_id=calculation.id) }}">Открыть карточку результата</a>
+          </div>
+        </div>
+
+        <div class="run-log-box">
+          <h3>Журнал модели</h3>
+          <ol class="run-log" id="model-run-log">
+            <li>Модель подготовлена к запуску.</li>
+          </ol>
+        </div>
+      </section>
+
+      <aside class="model-result-panel" aria-label="Итог расчёта">
+        <h2>Расчётные показатели</h2>
+        <dl class="result-list">
+          <div>
+            <dt>Регион</dt>
+            <dd>{{ calculation.region }}</dd>
+          </div>
+          <div>
+            <dt>Площадь</dt>
+            <dd>{{ "%.2f"|format(calculation.area_ha) }} га</dd>
+          </div>
+          <div>
+            <dt>Стоимость</dt>
+            <dd class="metric">{{ "%.0f"|format(calculation.price_rub) }} ₽</dd>
+          </div>
+          <div>
+            <dt>Статус</dt>
+            <dd id="model-result-status">{{ calculation.status }}</dd>
+          </div>
+          <div>
+            <dt>emission_index</dt>
+            <dd id="model-emission-index">не рассчитан</dd>
+          </div>
+          <div>
+            <dt>Количество ячеек 150 м</dt>
+            <dd id="model-cell-count">-</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.AGRO_MODEL_INITIAL = {{ latest_model_run|tojson }};
+    window.AGRO_MODEL_CONTEXT = {
+      layersReady: {{ data_ready|tojson }},
+      preparedRun: {{ prepared_data_run|tojson }},
+      latestDataRun: {{ latest_data_run|tojson }},
+      contourUrl: {{ url_for('data_pipeline', calculation_id=calculation.id)|tojson }},
+      resultUrl: {{ url_for('calculation_detail', calculation_id=calculation.id)|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/model_run.js') }}?v=model-run-v5"></script>
+{% endblock %}

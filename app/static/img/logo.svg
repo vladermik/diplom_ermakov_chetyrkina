@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-labelledby="title">
+  <title id="title">АгроУглерод</title>
+  <rect width="44" height="44" rx="14" fill="#3f8f4f"/>
+  <path d="M14 27C19 17 27 13 35 13C32 25 25 32 14 31C14 30 14 28 14 27Z" fill="#edf8d8"/>
+  <path d="M15 29C21 27 26 23 32 16" stroke="#3f8f4f" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="18" cy="16" r="4" fill="#c8794a"/>
+</svg>

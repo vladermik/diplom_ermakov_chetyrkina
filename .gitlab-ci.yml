@@ -1,0 +1,61 @@
+stages:
+  - validate
+  - build
+  - deploy
+
+variables:
+  APP_DIR: app
+  APP_IMAGE: "$CI_REGISTRY_IMAGE/agrocarbon-app"
+  DOCKER_TLS_CERTDIR: "/certs"
+
+python-smoke:
+  stage: validate
+  image: python:3.11-slim
+  script:
+    - python -m pip install --upgrade pip
+    - pip install -r "$APP_DIR/requirements.txt"
+    - python -m compileall "$APP_DIR"
+    - cd "$APP_DIR"
+    - python -c "from app import app; c=app.test_client(); assert c.get('/').status_code == 200; assert c.get('/example').status_code == 200"
+
+notebook-contract:
+  stage: validate
+  image: python:3.11-slim
+  script:
+    - python -c "import json, pathlib; p=pathlib.Path('app/notebooks/agrocarbon_ml_contour_training.ipynb'); nb=json.loads(p.read_text(encoding='utf-8')); text=''.join(''.join(c.get('source', [])) for c in nb['cells']); assert 'tensorflow' in text.lower(); assert 'class FiLM' in text; assert 'без TensorFlow' not in text; print(len(nb['cells']))"
+
+build-image:
+  stage: build
+  image: docker:26
+  services:
+    - docker:26-dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build --pull -t "$APP_IMAGE:$CI_COMMIT_SHA" "$APP_DIR"
+    - docker push "$APP_IMAGE:$CI_COMMIT_SHA"
+    - docker tag "$APP_IMAGE:$CI_COMMIT_SHA" "$APP_IMAGE:$CI_COMMIT_REF_SLUG"
+    - docker push "$APP_IMAGE:$CI_COMMIT_REF_SLUG"
+
+deploy-staging:
+  stage: deploy
+  image: bitnami/kubectl:1.30
+  needs:
+    - build-image
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+  environment:
+    name: staging
+    url: https://agrocarbon.example.local
+  script:
+    - mkdir -p ~/.kube
+    - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+    - kubectl apply -k app/k8s
+    - kubectl -n agrocarbon set image deployment/agrocarbon-web web="$APP_IMAGE:$CI_COMMIT_SHA"
+    - kubectl -n agrocarbon set image deployment/agrocarbon-parsers parsers="$APP_IMAGE:$CI_COMMIT_SHA"
+    - kubectl -n agrocarbon set image deployment/agrocarbon-ml ml="$APP_IMAGE:$CI_COMMIT_SHA"
+    - kubectl -n agrocarbon rollout status deployment/agrocarbon-web --timeout=180s
+    - kubectl -n agrocarbon rollout status deployment/agrocarbon-parsers --timeout=180s
+    - kubectl -n agrocarbon rollout status deployment/agrocarbon-ml --timeout=180s

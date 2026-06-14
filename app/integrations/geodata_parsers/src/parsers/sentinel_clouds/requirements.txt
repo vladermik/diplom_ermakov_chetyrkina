@@ -1,0 +1,5 @@
+﻿earthengine-api
+numpy
+xarray
+isodate
+python-dotenv

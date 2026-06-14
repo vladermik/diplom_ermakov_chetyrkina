@@ -1,0 +1,99 @@
+{
+  "grid_channels": [
+    "ndvi",
+    "nbr",
+    "soil_moisture",
+    "land_surface_temp",
+    "slope",
+    "urban_pressure",
+    "water_mask",
+    "forest_mask",
+    "crop_mask",
+    "bare_soil_mask"
+  ],
+  "tabular_features": [
+    "lat",
+    "lng",
+    "year_norm",
+    "month_sin",
+    "month_cos",
+    "mean_temp_c",
+    "precip_mm",
+    "wind_ms",
+    "pressure_hpa",
+    "dem_m",
+    "slope_deg",
+    "aspect_sin",
+    "aspect_cos",
+    "forest_height_m",
+    "dist_city_km",
+    "dist_industrial_km",
+    "dist_road_km",
+    "population_density",
+    "water_share",
+    "forest_share",
+    "crop_share",
+    "bare_soil_share",
+    "cloud_share",
+    "scene_count",
+    "observation_quality"
+  ],
+  "target": "emission_index",
+  "model": "two_stream_film_tensorflow",
+  "model_type": "keras_two_stream_cnn_film",
+  "baseline_type": "ridge_registry_weather_only",
+  "baseline_features": [
+    "lat",
+    "lng",
+    "year_norm",
+    "month_sin",
+    "month_cos",
+    "mean_temp_c",
+    "precip_mm",
+    "wind_ms",
+    "pressure_hpa",
+    "dem_m",
+    "slope_deg",
+    "aspect_sin",
+    "aspect_cos",
+    "forest_height_m",
+    "dist_city_km",
+    "dist_industrial_km",
+    "dist_road_km",
+    "population_density"
+  ],
+  "validation": "region_and_future_year_holdout",
+  "split_strategy": "region_and_future_year_holdout",
+  "held_out_region": "omsk_steppe",
+  "grid_shape": [
+    11,
+    11,
+    10
+  ],
+  "cell_size_m": 150,
+  "missing_data_policy": {
+    "raster": "cloud gaps are imputed by train-channel means",
+    "tabular": "missing values are imputed by train-feature medians"
+  },
+  "level_bins": [
+    -0.1,
+    35,
+    50,
+    65,
+    75,
+    100.1
+  ],
+  "level_labels": [
+    "очень низкая",
+    "низкая",
+    "средняя",
+    "высокая",
+    "очень высокая"
+  ],
+  "label_policy": "target uses observed raster statistics plus hidden inventory factors",
+  "artifacts": {
+    "model": "film_tensorflow_model.keras",
+    "scalers": "film_tensorflow_scalers.npz",
+    "metrics": "metrics.json"
+  }
+}

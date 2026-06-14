@@ -1,0 +1,173 @@
+{
+  "train": {
+    "mae": 3.1807689666748047,
+    "rmse": 3.982393264770508,
+    "r2": 0.5165887944144192,
+    "bias": 0.39274683594703674
+  },
+  "validation": {
+    "mae": 3.635124683380127,
+    "rmse": 4.557984352111816,
+    "r2": 0.342622842369086,
+    "bias": 0.030505815520882607
+  },
+  "test": {
+    "mae": 3.6871683597564697,
+    "rmse": 4.558332443237305,
+    "r2": 0.3120132966258148,
+    "bias": 0.3052158057689667
+  },
+  "baseline": {
+    "train": {
+      "mae": 3.663898969560206,
+      "rmse": 4.576596850525357,
+      "r2": 0.3615693862449373,
+      "bias": -3.801835312779818e-09
+    },
+    "validation": {
+      "mae": 3.641967657612994,
+      "rmse": 4.591933582157249,
+      "r2": 0.3327937164783531,
+      "bias": -0.2739243136127534
+    },
+    "test": {
+      "mae": 3.7471843219469347,
+      "rmse": 4.71403565347803,
+      "r2": 0.26421021669495826,
+      "bias": -1.074519738766203
+    }
+  },
+  "n_samples": 5376,
+  "split_counts": {
+    "train": 2940,
+    "validation": 1519,
+    "test": 917
+  },
+  "grid_shape": [
+    11,
+    11,
+    10
+  ],
+  "tabular_features": 25,
+  "hidden_dim": 64,
+  "model_type": "keras_two_stream_cnn_film",
+  "baseline_type": "ridge_registry_weather_only",
+  "baseline_features": [
+    "lat",
+    "lng",
+    "year_norm",
+    "month_sin",
+    "month_cos",
+    "mean_temp_c",
+    "precip_mm",
+    "wind_ms",
+    "pressure_hpa",
+    "dem_m",
+    "slope_deg",
+    "aspect_sin",
+    "aspect_cos",
+    "forest_height_m",
+    "dist_city_km",
+    "dist_industrial_km",
+    "dist_road_km",
+    "population_density"
+  ],
+  "split_strategy": "region_and_future_year_holdout",
+  "held_out_region": "omsk_steppe",
+  "target_range_observed": [
+    42.63774490356445,
+    84.6387710571289
+  ],
+  "quality_slices": [
+    {
+      "group": "low",
+      "n": 375,
+      "mae": 3.985326,
+      "rmse": 4.985287,
+      "r2": 0.286852,
+      "bias": 0.347877
+    },
+    {
+      "group": "medium",
+      "n": 1088,
+      "mae": 3.679688,
+      "rmse": 4.594187,
+      "r2": 0.333588,
+      "bias": 0.034351
+    },
+    {
+      "group": "high",
+      "n": 973,
+      "mae": 3.499373,
+      "rmse": 4.340056,
+      "r2": 0.350771,
+      "bias": 0.162788
+    }
+  ],
+  "region_slices": [
+    {
+      "group": "altai_foothills",
+      "n": 252,
+      "mae": 3.814567,
+      "rmse": 4.75653,
+      "r2": 0.217111,
+      "bias": -0.485688
+    },
+    {
+      "group": "voronezh_agro",
+      "n": 252,
+      "mae": 3.869953,
+      "rmse": 4.756458,
+      "r2": 0.268101,
+      "bias": -0.467827
+    },
+    {
+      "group": "omsk_steppe",
+      "n": 672,
+      "mae": 3.720808,
+      "rmse": 4.612557,
+      "r2": 0.216912,
+      "bias": 0.64951
+    },
+    {
+      "group": "bashkortostan_mixed",
+      "n": 252,
+      "mae": 3.629562,
+      "rmse": 4.604291,
+      "r2": 0.231776,
+      "bias": 0.919711
+    },
+    {
+      "group": "krasnodar_steppe",
+      "n": 252,
+      "mae": 3.724332,
+      "rmse": 4.559694,
+      "r2": 0.246134,
+      "bias": 0.104546
+    },
+    {
+      "group": "tatarstan_betki",
+      "n": 252,
+      "mae": 3.388027,
+      "rmse": 4.386638,
+      "r2": 0.187134,
+      "bias": 0.535287
+    },
+    {
+      "group": "rostov_agro",
+      "n": 252,
+      "mae": 3.450879,
+      "rmse": 4.383604,
+      "r2": 0.255926,
+      "bias": -0.53036
+    },
+    {
+      "group": "stavropol_fields",
+      "n": 252,
+      "mae": 3.529444,
+      "rmse": 4.290243,
+      "r2": 0.200075,
+      "bias": -0.513169
+    }
+  ]
+}

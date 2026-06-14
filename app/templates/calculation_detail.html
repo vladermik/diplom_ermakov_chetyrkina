@@ -1,0 +1,203 @@
+{% extends "account_base.html" %}
+
+{% block title %}Расчёт #{{ calculation.id }} - АгроУглерод{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIINfQmKf1FPuU8t4dT3J0T0eI1EwB6b6m0="
+        crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="section {% if result %}example-section account-result-example{% else %}account-section{% endif %}">
+  <div class="container">
+    {% if result %}
+    <div class="example-heading">
+      <div>
+        <p class="eyebrow">Результат</p>
+        <h1>Результат расчёта</h1>
+        <p>
+          По выбранной территории сформирован слой emission_index с детализацией по ячейкам 150 м.
+          Карта показывает распределение расчётной нагрузки, а сводка справа содержит итоговый индекс, параметры сетки и выгрузки.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('account') }}">История расчётов</a>
+    </div>
+
+    <div class="example-layout">
+      <div class="map-shell">
+        <div id="map" aria-label="Интерактивная карта результата"></div>
+        <div class="map-legend" aria-label="Легенда emission_index">
+          <div><span class="legend-color very-low"></span>очень низкая</div>
+          <div><span class="legend-color low"></span>низкая</div>
+          <div><span class="legend-color medium"></span>средняя</div>
+          <div><span class="legend-color high"></span>высокая</div>
+          <div><span class="legend-color very-high"></span>очень высокая</div>
+        </div>
+      </div>
+
+      <aside class="result-panel" aria-label="Панель результата">
+        <h2>Результат по территории</h2>
+        <dl class="result-list">
+          <div>
+            <dt>Регион</dt>
+            <dd>{{ result.region }}</dd>
+          </div>
+          <div>
+            <dt>Период</dt>
+            <dd>{{ result.period.start }} - {{ result.period.end }}</dd>
+          </div>
+          <div>
+            <dt>emission_index</dt>
+            <dd class="metric"><span id="result-emission-index">{{ result.emission_index }}</span> / 100</dd>
+          </div>
+          <div>
+            <dt>Интерпретация</dt>
+            <dd>{{ result.interpretation }}</dd>
+          </div>
+          <div>
+            <dt>Площадь полигона</dt>
+            <dd>{{ "%.2f"|format(result.area_ha) }} га</dd>
+          </div>
+          <div>
+            <dt>Размер ячейки</dt>
+            <dd><span id="result-cell-size">{{ result.cell_size_m }}</span> м</dd>
+          </div>
+          <div>
+            <dt>Количество ячеек</dt>
+            <dd><span id="tile-count">{{ result.cell_count }}</span></dd>
+          </div>
+          <div>
+            <dt>Статус</dt>
+            <dd>расчёт выполнен</dd>
+          </div>
+        </dl>
+
+        <div class="download-actions">
+          <a class="btn btn-primary" href="{{ url_for('download_calculation_artifact', calculation_id=calculation.id, artifact_type='geojson') }}" download="agrocarbon_result.geojson">Скачать GeoJSON</a>
+          <a class="btn btn-secondary" href="{{ url_for('download_calculation_artifact', calculation_id=calculation.id, artifact_type='png') }}" download="agrocarbon_result.png">Скачать PNG</a>
+          <a class="btn btn-secondary" href="{{ url_for('download_calculation_artifact', calculation_id=calculation.id, artifact_type='geotiff') }}" download="agrocarbon_result.tif">Скачать GeoTIFF</a>
+        </div>
+      </aside>
+    </div>
+    {% else %}
+    <div class="account-hero">
+      <div>
+        <p class="eyebrow">Расчёт #{{ calculation.id }}</p>
+        <h1>{{ calculation.title }}</h1>
+        <p>
+          Расчёт создан, но модельный результат ещё не сформирован. Проверьте сохранённую
+          территорию и параметры, затем запустите модель.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('account') }}">История расчётов</a>
+    </div>
+
+    <div class="calculation-layout readonly-calculation-layout">
+      <div class="territory-panel">
+        <div class="territory-toolbar">
+          <div class="segmented-control" aria-label="Способ задания территории">
+            <label>
+              <input type="radio" checked disabled>
+              <span>{{ calculation.territory_source }}</span>
+            </label>
+          </div>
+        </div>
+        <div id="detail-territory-map" aria-label="Карта сохранённой территории"></div>
+        <p class="map-help">На карте показан полигон, сохранённый для этого расчёта.</p>
+      </div>
+
+      <aside class="calculation-panel">
+        <h2>Параметры расчёта</h2>
+        <label>
+          <span>Название</span>
+          <input type="text" value="{{ calculation.title }}" readonly>
+        </label>
+        <label>
+          <span>Регион</span>
+          <select disabled>
+            {% for region in regions %}
+            <option {% if region == calculation.region %}selected{% endif %}>{{ region }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="pipeline-form-grid">
+          <label>
+            <span>Начало периода</span>
+            <input type="date" value="{{ calculation.period_start }}" readonly>
+          </label>
+          <label>
+            <span>Конец периода</span>
+            <input type="date" value="{{ calculation.period_end }}" readonly>
+          </label>
+        </div>
+        <label>
+          <span>Формат территории</span>
+          <select disabled>
+            {% for item in territory_formats %}
+            <option {% if item == calculation.polygon_format %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>Площадь, га</span>
+          <input type="number" value="{{ "%.2f"|format(calculation.area_ha) }}" readonly>
+        </label>
+
+        <div class="price-card">
+          <div>
+            <span>Расчётный период</span>
+            <strong>{{ calculation.billing_months }} мес.</strong>
+          </div>
+          <div>
+            <span>Ставка</span>
+            <strong>{{ price_per_hectare_month }} ₽ / га / месяц</strong>
+          </div>
+          <div class="price-total">
+            <span>Стоимость</span>
+            <strong>{{ "%.0f"|format(calculation.price_rub) }} ₽</strong>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <a class="btn btn-primary" href="{{ url_for('calculation_run', calculation_id=calculation.id) }}">Запустить модель</a>
+          <a class="btn btn-secondary" href="{{ url_for('data_pipeline', calculation_id=calculation.id) }}">Расчётный контур</a>
+        </div>
+      </aside>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+  {% if result %}
+  <script>
+    window.AGRO_RESULT_CONFIG = {
+      calculationId: {{ calculation.id|tojson }},
+      region: {{ calculation.region|tojson }},
+      polygonGeojson: {{ display_polygon_geojson|tojson }},
+      targetIndex: {{ result.emission_index|tojson }},
+      periodStart: {{ result.period.start|tojson }},
+      periodEnd: {{ result.period.end|tojson }},
+      areaHa: {{ result.area_ha|tojson }},
+      cellSizeM: {{ result.cell_size_m|tojson }},
+      maxTiles: {{ result_max_tiles|tojson }},
+      layerUrl: {{ url_for('get_calculation_result_layer', calculation_id=calculation.id)|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/map.js') }}?v=account-result-v5"></script>
+  {% else %}
+  <script>
+    window.AGRO_DETAIL = {
+      region: {{ calculation.region|tojson }},
+      polygonGeojson: {{ display_polygon_geojson|tojson }},
+      regionCenters: {{ region_centers|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/calculation_detail.js') }}?v=detail-v1"></script>
+  {% endif %}
+{% endblock %}

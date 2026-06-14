@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Заявка принята - АгроУглерод{% endblock %}
+
+{% block content %}
+<section class="section success-section">
+  <div class="container success-box">
+    <p class="eyebrow">Заявка</p>
+    <h1>Заявка принята</h1>
+    <p>Заявка зарегистрирована. Мы свяжемся с вами для уточнения территории и параметров расчёта.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Вернуться на главную</a>
+      <a class="btn btn-secondary" href="{{ url_for('example') }}">Примерный расчёт</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agrocarbon-parsers
+  labels:
+    app.kubernetes.io/name: agrocarbon
+    app.kubernetes.io/component: parsers
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agrocarbon
+      app.kubernetes.io/component: parsers
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agrocarbon
+        app.kubernetes.io/component: parsers
+    spec:
+      containers:
+        - name: parsers
+          image: registry.example.com/agrocarbon/agrocarbon-app:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "parser_service.py"]
+          ports:
+            - name: http
+              containerPort: 8101
+          envFrom:
+            - configMapRef:
+                name: agrocarbon-config
+            - secretRef:
+                name: geodata-credentials
+                optional: true
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 8
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: agrocarbon-data

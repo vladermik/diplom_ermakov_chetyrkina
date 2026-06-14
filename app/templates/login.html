@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Вход - АгроУглерод{% endblock %}
+
+{% block content %}
+<section class="section auth-section">
+  <div class="container auth-layout">
+    <div class="auth-copy">
+      <p class="eyebrow">Личный кабинет</p>
+      <h1>Вход в аккаунт</h1>
+      <p>
+        В кабинете доступны расчёт по новой территории, реестр работ, подготовка расчётных слоёв
+        и просмотр результатов по ранее созданным расчётам.
+      </p>
+    </div>
+
+    <form class="auth-card" method="post" action="{{ url_for('login') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <h2>Войти</h2>
+      {% if errors %}
+      <div class="form-errors">
+        {% for error in errors %}
+        <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <label>
+        <span>Почта</span>
+        <input type="email" name="email" value="{{ form_values.get('email', '') }}" required>
+      </label>
+      <label>
+        <span>Пароль</span>
+        <input type="password" name="password" required>
+      </label>
+      <button class="btn btn-primary" type="submit">Войти</button>
+      <p class="auth-note">Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

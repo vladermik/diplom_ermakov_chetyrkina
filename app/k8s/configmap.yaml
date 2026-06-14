@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agrocarbon-config
+  labels:
+    app.kubernetes.io/name: agrocarbon
+data:
+  AGRO_DATA_DIR: /app/data
+  PARSER_SERVICE_URL: http://agrocarbon-parsers:8101
+  ML_SERVICE_URL: http://agrocarbon-ml:8100
+  SERVICE_TIMEOUT_SECONDS: "3.0"
+  PARSER_RUN_SECONDS: "22"
+  ML_RUN_SECONDS: "24"
+  GEODATA_PARSERS_ROOT: /app/integrations/geodata_parsers
+  OVERPASS_URL: https://overpass-api.de/api/interpreter

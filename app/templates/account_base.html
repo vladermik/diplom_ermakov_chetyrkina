@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Кабинет - АгроУглерод{% endblock %}</title>
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=account-v4">
+</head>
+<body class="account-body">
+  <header class="account-header">
+    <div class="container account-header-inner">
+      <a class="brand account-brand" href="{{ url_for('account') }}" aria-label="АгроУглерод кабинет">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" class="brand-logo">
+        <span>АгроУглерод</span>
+        <small>кабинет</small>
+      </a>
+      <nav class="account-nav" aria-label="Навигация кабинета">
+        <a class="{% if request.endpoint in ['account', 'calculation_detail', 'calculation_run'] %}is-active{% endif %}" href="{{ url_for('account') }}">История</a>
+        <a class="{% if request.endpoint == 'new_calculation' %}is-active{% endif %}" href="{{ url_for('new_calculation') }}">Новый расчёт</a>
+        <a class="{% if request.endpoint == 'data_pipeline' %}is-active{% endif %}" href="{{ url_for('data_pipeline') }}">Расчётный контур</a>
+        <a class="{% if request.endpoint == 'system_status' %}is-active{% endif %}" href="{{ url_for('system_status') }}">Система</a>
+      </nav>
+      <div class="user-badge" aria-label="Текущий пользователь">
+        <span>Вы вошли как</span>
+        <strong>{{ current_user.name if current_user else 'пользователь' }}</strong>
+      </div>
+      <a class="account-logout" href="{{ url_for('logout') }}">Выйти</a>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="account-footer">
+    <div class="container footer-inner">
+      <span>Личный кабинет</span>
+      <span>Расчёты, подготовка слоёв и реестр работ</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

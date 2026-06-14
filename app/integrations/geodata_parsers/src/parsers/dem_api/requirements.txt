@@ -1,0 +1,16 @@
+earthengine-api
+geemap
+matplotlib
+numpy
+pyproj
+rasterio
+rioxarray
+xarray
+xdem
+scipy
+scikit-image
+shapely
+geopandas
+whitebox
+opencv-python
+PyWavelets

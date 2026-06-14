@@ -1,0 +1,41 @@
+{% extends "account_base.html" %}
+
+{% block title %}Состояние системы - АгроУглерод{% endblock %}
+
+{% block content %}
+<section class="section account-section">
+  <div class="container">
+    <div class="account-hero">
+      <div>
+        <p class="eyebrow">Инфраструктура</p>
+        <h1>Состояние системы</h1>
+        <p>
+          Страница показывает доступность основных контуров платформы: веб-интерфейса,
+          хранилища, подготовки расчётных слоёв и модельного сервиса.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('new_calculation') }}">Новый расчёт</a>
+    </div>
+
+    <div class="card-grid two system-status-grid">
+      {% for service in services %}
+      <article class="info-card system-card">
+        <div class="source-card-top">
+          <span class="source-kind">{{ service.name }}</span>
+          <span class="source-status status-{{ 'ready' if service.status == 'ok' else 'running' }}">{{ service.status }}</span>
+        </div>
+        <h3>{{ service.name }}</h3>
+        <dl class="source-meta">
+          {% for key, value in service.details.items() %}
+          <div>
+            <dt>{{ key }}</dt>
+            <dd>{{ value }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

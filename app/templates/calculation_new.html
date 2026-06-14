@@ -1,0 +1,136 @@
+{% extends "account_base.html" %}
+
+{% block title %}Новый расчёт - АгроУглерод{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIINfQmKf1FPuU8t4dT3J0T0eI1EwB6b6m0="
+        crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="section calculation-section">
+  <div class="container">
+    <div class="account-hero">
+      <div>
+        <p class="eyebrow">Новый расчёт</p>
+        <h1>Территория и период</h1>
+        <p>
+          Задайте геометрию территории в одном из поддерживаемых форматов или сформируйте полигон
+          непосредственно на карте. Стоимость рассчитывается автоматически по ставке
+          {{ price_per_hectare_month }} ₽ за гектар за месяц.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('account') }}">История расчётов</a>
+    </div>
+
+    {% if errors %}
+    <div class="form-errors calculation-errors">
+      {% for error in errors %}
+      <p>{{ error }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form class="calculation-layout" method="post" enctype="multipart/form-data" action="{{ url_for('new_calculation') }}" id="calculation-form" data-price-rate="{{ price_per_hectare_month }}" data-region-centers='{{ region_centers|tojson }}'>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="polygon_geojson" id="polygon-geojson" value="{{ form_values.get('polygon_geojson', '') }}">
+
+      <div class="territory-panel">
+        <div class="territory-toolbar">
+          <div class="segmented-control" aria-label="Способ задания территории">
+            <label>
+              <input type="radio" name="territory_source" value="draw" {% if form_values.get('territory_source') != 'upload' %}checked{% endif %}>
+              <span>Нарисовать</span>
+            </label>
+            <label>
+              <input type="radio" name="territory_source" value="upload" {% if form_values.get('territory_source') == 'upload' %}checked{% endif %}>
+              <span>Загрузить файл</span>
+            </label>
+          </div>
+          <div class="draw-actions">
+            <button class="icon-btn text-btn" type="button" id="draw-start">Рисовать</button>
+            <button class="icon-btn text-btn" type="button" id="draw-finish">Завершить</button>
+            <button class="icon-btn text-btn" type="button" id="draw-clear">Очистить</button>
+          </div>
+        </div>
+
+        <div class="upload-panel" id="upload-panel">
+          <div class="upload-grid">
+            <label>
+              <span>Формат территории</span>
+              <select name="polygon_format" id="polygon-format">
+                {% for item in territory_formats %}
+                <option value="{{ item }}" {% if form_values.get('polygon_format') == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>
+              <span>Файл</span>
+              <input type="file" name="territory_file" id="territory-file" accept=".geojson,.json,.kml,.zip,.wkt,.txt,.gpx">
+            </label>
+          </div>
+          <p>Для GeoJSON, WKT, KML и GPX площадь рассчитывается по геометрии файла. Для Shapefile ZIP площадь фиксируется после обработки архивной геометрии.</p>
+        </div>
+
+        <div id="territory-map" aria-label="Карта выбора территории"></div>
+        <p class="map-help" id="map-help">Нажмите «Рисовать» и последовательно задайте точки по границе участка. После третьей точки система рассчитает площадь и стоимость.</p>
+      </div>
+
+      <aside class="calculation-panel">
+        <h2>Параметры расчёта</h2>
+        <label>
+          <span>Название</span>
+          <input type="text" name="title" value="{{ form_values.get('title', '') }}" placeholder="Придумайте название для территории" required>
+        </label>
+        <label>
+          <span>Регион</span>
+          <select name="region" id="region-select" required>
+            {% for region in regions %}
+            <option value="{{ region }}" {% if form_values.get('region') == region %}selected{% endif %}>{{ region }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="pipeline-form-grid">
+          <label>
+            <span>Начало периода</span>
+            <input type="date" name="period_start" id="period-start" value="{{ form_values.get('period_start', '2026-05-01') }}" required>
+          </label>
+          <label>
+            <span>Конец периода</span>
+            <input type="date" name="period_end" id="period-end" value="{{ form_values.get('period_end', '2026-05-31') }}" required>
+          </label>
+        </div>
+        <label>
+          <span>Площадь, га</span>
+          <input type="number" name="area_ha" id="area-ha" step="0.01" min="0.01" value="{{ form_values.get('area_ha', '') }}" readonly required>
+        </label>
+
+        <div class="price-card">
+          <div>
+            <span>Расчётный период</span>
+            <strong id="billing-months">1 месяц</strong>
+          </div>
+          <div>
+            <span>Ставка</span>
+            <strong>{{ price_per_hectare_month }} ₽ / га / месяц</strong>
+          </div>
+          <div class="price-total">
+            <span>Стоимость</span>
+            <strong id="price-total">0 ₽</strong>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Создать расчёт</button>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+  <script src="{{ url_for('static', filename='js/account_calculation.js') }}?v=account-v3"></script>
+{% endblock %}
